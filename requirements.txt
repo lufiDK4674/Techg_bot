@@ -1,0 +1,29 @@
+# Talking Robot - Requirements
+# Python dependencies for Raspberry Pi talking robot with Bluetooth speaker
+
+# Core dependencies
+python-dotenv>=1.0.0          # Environment variable management
+numpy>=1.24.0                 # Numerical operations
+
+# Audio processing
+sounddevice>=0.4.6            # Audio recording from USB mic
+scipy>=1.10.0                 # Signal processing (required by sounddevice)
+
+# Google AI Services
+google-generativeai>=0.3.0    # Google Gemini API (LLM and STT)
+google-cloud-texttospeech>=2.14.0  # Google Cloud Text-to-Speech
+
+# Audio playback for TTS
+pygame>=2.5.0                 # Audio playback for TTS output
+numpy>=1.24.0                 # Required by pygame for audio handling
+
+# ==============================================================================
+# NOTES:
+# - All services now use Google's Gemini API with a single API key (GEMINI_API_KEY)
+# - LLM: Google Gemini (gemini-1.5-flash or gemini-1.5-pro)
+# - STT: Gemini's multimodal audio understanding
+# - TTS: Google Cloud Text-to-Speech (uses same API key)
+# ==============================================================================
+
+# Additional system dependencies for Raspberry Pi:
+# sudo apt-get install portaudio19-dev pulseaudio pulseaudio-utils
