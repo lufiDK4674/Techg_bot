@@ -22,7 +22,7 @@ class SpeechToText:
         self,
         sample_rate: int = 8000,
         channels: int = 1,
-        duration: int = 3,
+        duration: int = 4,
         silence_threshold: float = 0.01
     ):
         """
@@ -31,7 +31,7 @@ class SpeechToText:
         Args:
             sample_rate: Audio sample rate in Hz (8000 for faster upload)
             channels: Number of audio channels (1 for mono)
-            duration: Maximum recording duration in seconds (3 for faster response)
+            duration: Maximum recording duration in seconds (4 for complete questions)
             silence_threshold: RMS threshold below which audio is considered silence
         """
         self.logger = logging.getLogger(__name__)

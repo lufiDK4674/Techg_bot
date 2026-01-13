@@ -8,6 +8,7 @@ numpy>=1.24.0                 # Numerical operations
 # Audio processing
 sounddevice>=0.4.6            # Audio recording from USB mic
 scipy>=1.10.0                 # Signal processing (required by sounddevice)
+vosk>=0.3.45                  # Offline wake word detection (optional but recommended)
 
 # Google AI Services
 google-generativeai>=0.3.0    # Google Gemini API (LLM and STT)

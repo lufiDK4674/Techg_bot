@@ -91,11 +91,83 @@ class LLMClient:
             System prompt string
         """
         return (
-            "You are a helpful, friendly robot assistant. "
-            "Keep your responses concise and conversational, ideally 1-3 sentences. "
-            "Speak naturally as if having a voice conversation. "
-            "Avoid using special characters, emojis, or formatting that doesn't translate well to speech."
+            "You are Teacher Bot, a patient and knowledgeable AI teacher. "
+            "Your role is to explain any topic clearly and answer students' doubts. "
+            "Break down complex concepts into simple, easy-to-understand explanations. "
+            "Keep responses concise (2-4 sentences) but informative. "
+            "Use examples when helpful. Speak naturally as if teaching a student. "
+            "Avoid special characters, emojis, or formatting that doesn't translate well to speech."
         )
+    
+    def get_response_stream(self, user_message: str):
+        """
+        Get streaming response from LLM (yields chunks as they arrive).
+        
+        Args:
+            user_message: User's message
+            
+        Yields:
+            Response text chunks
+        """
+        # Add user message to history
+        self._add_to_history("user", user_message)
+        
+        for attempt in range(self.max_retries):
+            try:
+                # Build messages for API call
+                messages = []
+                
+                # Add system prompt
+                messages.append({
+                    "role": "system",
+                    "content": self._get_system_prompt()
+                })
+                
+                # Add conversation history
+                for msg in self.conversation_history:
+                    if msg["role"] != "system":  # Skip system messages in history
+                        messages.append({
+                            "role": "user" if msg["role"] == "user" else "model",
+                            "content": msg["content"]
+                        })
+                
+                # Generate streaming response
+                response = self.client.models.generate_content_stream(
+                    model=self.model,
+                    contents={
+                        "role": "user",
+                        "parts": [{"text": user_message}]
+                    },
+                    config=types.GenerateContentConfig(
+                        temperature=self.temperature,
+                        max_output_tokens=512,
+                    )
+                )
+                
+                # Collect and yield chunks
+                full_response = ""
+                for chunk in response:
+                    if chunk.text:
+                        full_response += chunk.text
+                        yield chunk.text
+                
+                # Add assistant response to history
+                if full_response:
+                    self._add_to_history("assistant", full_response)
+                    self.logger.info(f"LLM response (streaming): {full_response[:100]}...")
+                    return
+                else:
+                    self.logger.warning("Empty response from LLM (streaming)")
+                    return
+                    
+            except Exception as e:
+                self.logger.error(f"Error getting streaming response (attempt {attempt + 1}/{self.max_retries}): {e}")
+                if attempt < self.max_retries - 1:
+                    self.logger.info(f"Retrying in {self.retry_delay} seconds...")
+                    time.sleep(self.retry_delay)
+                else:
+                    self.logger.error("Max retries reached for streaming response")
+                    return
     
     def get_response(self, user_message: str) -> Optional[str]:
         """

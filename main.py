@@ -16,6 +16,7 @@ from speech_to_text import SpeechToText
 from llm_client import LLMClient
 from text_to_speech import TextToSpeech
 from audio_utils import AudioUtils
+from wake_word_detector import WakeWordDetector
 
 
 class TalkingRobot:
@@ -33,6 +34,7 @@ class TalkingRobot:
         # Initialize components
         try:
             self.audio_utils = AudioUtils()
+            self.wake_word = WakeWordDetector(wake_word="hey teacher")
             self.stt = SpeechToText()
             self.llm = LLMClient()
             self.tts = TextToSpeech()
@@ -122,7 +124,7 @@ class TalkingRobot:
         self.logger.info("=" * 60)
         
         # Initial greeting
-        greeting = "Hello! I'm your talking robot. How can I help you today?"
+        greeting = "Hello! I'm your Teacher Bot. Say 'Hey Teacher' followed by your question, and I'll explain any topic or answer your doubts."
         self.logger.info(f"Robot: {greeting}")
         self._log_conversation("assistant", greeting)
         
@@ -137,8 +139,17 @@ class TalkingRobot:
         # Main conversation loop
         while self.running:
             try:
-                # Listen for user input
-                self.logger.info("\nListening...")
+                # Listen for wake word first (local, no API call)
+                self.logger.info("\nListening for wake word 'Hey Teacher'...")
+                wake_detected = self.wake_word.listen_for_wake_word(timeout=30.0)
+                
+                if not wake_detected:
+                    self.logger.info("No wake word detected. Continuing to listen...")
+                    continue
+                
+                self.logger.info("Wake word detected! Listening for your question...")
+                
+                # Now do full transcription (API call 1: STT)
                 user_text = self.stt.listen_and_transcribe()
                 
                 if not user_text:
@@ -147,7 +158,7 @@ class TalkingRobot:
                 
                 if user_text.lower().strip() in ['exit', 'quit', 'goodbye', 'bye']:
                     self.logger.info("Exit command detected.")
-                    farewell = "Goodbye! Have a great day!"
+                    farewell = "Goodbye! Keep learning and have a great day!"
                     self.logger.info(f"Robot: {farewell}")
                     self._log_conversation("assistant", farewell)
                     try:
@@ -159,30 +170,77 @@ class TalkingRobot:
                 self.logger.info(f"User: {user_text}")
                 self._log_conversation("user", user_text)
                 
-                # Get LLM response
+                # Get streaming LLM response (API call 2: LLM with streaming)
                 self.logger.info("Thinking...")
-                assistant_response = self.llm.get_response(user_text)
                 
-                if not assistant_response:
-                    error_msg = "I'm sorry, I'm having trouble thinking right now. Please try again."
-                    self.logger.error("No response from LLM")
-                    self.logger.info(f"Robot: {error_msg}")
-                    self._log_conversation("assistant", error_msg)
-                    try:
-                        self.tts.speak(error_msg)
-                    except Exception as e:
-                        self.logger.error(f"Failed to speak error message: {e}")
-                    continue
-                
-                self.logger.info(f"Robot: {assistant_response}")
-                self._log_conversation("assistant", assistant_response)
-                
-                # Speak response
                 try:
-                    self.tts.speak(assistant_response)
+                    # Collect streaming response and start speaking early
+                    full_response = ""
+                    response_chunks = []
+                    
+                    for chunk in self.llm.get_response_stream(user_text):
+                        if chunk:
+                            response_chunks.append(chunk)
+                            full_response += chunk
+                            
+                            # Start speaking when we have a complete sentence
+                            if len(response_chunks) >= 3 or any(p in chunk for p in ['.', '!', '?']):
+                                if response_chunks:
+                                    partial_text = ''.join(response_chunks)
+                                    # Speak partial response (API call 3: TTS)
+                                    try:
+                                        self.tts.speak(partial_text)
+                                    except Exception as e:
+                                        self.logger.error(f"Failed to speak partial response: {e}")
+                                    response_chunks = []  # Clear spoken chunks
+                    
+                    # Speak any remaining text
+                    if response_chunks:
+                        remaining_text = ''.join(response_chunks)
+                        try:
+                            self.tts.speak(remaining_text)
+                        except Exception as e:
+                            self.logger.error(f"Failed to speak remaining response: {e}")
+                    
+                    if not full_response:
+                        error_msg = "I'm sorry, I'm having trouble thinking right now. Please try again."
+                        self.logger.error("No response from LLM")
+                        self.logger.info(f"Robot: {error_msg}")
+                        self._log_conversation("assistant", error_msg)
+                        try:
+                            self.tts.speak(error_msg)
+                        except Exception as e:
+                            self.logger.error(f"Failed to speak error message: {e}")
+                        continue
+                    
+                    self.logger.info(f"Robot: {full_response}")
+                    self._log_conversation("assistant", full_response)
+                    
                 except Exception as e:
-                    self.logger.error(f"Failed to speak response: {e}")
-                    self.logger.warning("Audio output failed. Check Bluetooth speaker connection.")
+                    self.logger.error(f"Error in streaming response: {e}")
+                    # Fallback to non-streaming
+                    assistant_response = self.llm.get_response(user_text)
+                    
+                    if not assistant_response:
+                        error_msg = "I'm sorry, I'm having trouble thinking right now. Please try again."
+                        self.logger.error("No response from LLM")
+                        self.logger.info(f"Robot: {error_msg}")
+                        self._log_conversation("assistant", error_msg)
+                        try:
+                            self.tts.speak(error_msg)
+                        except Exception as e:
+                            self.logger.error(f"Failed to speak error message: {e}")
+                        continue
+                    
+                    self.logger.info(f"Robot: {assistant_response}")
+                    self._log_conversation("assistant", assistant_response)
+                    
+                    # Speak response
+                    try:
+                        self.tts.speak(assistant_response)
+                    except Exception as e:
+                        self.logger.error(f"Failed to speak response: {e}")
+                        self.logger.warning("Audio output failed. Check Bluetooth speaker connection.")
                 
             except KeyboardInterrupt:
                 self.logger.info("\nKeyboard interrupt detected.")
