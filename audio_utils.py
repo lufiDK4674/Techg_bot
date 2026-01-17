@@ -28,7 +28,7 @@ class AudioUtils:
             self.logger.debug(f"Found {len(devices)} audio devices")
             return devices
         except Exception as e:
-            self.logger.error(f"Failed to query audio devices: {e}")
+            self.logger.error("Failed to query audio devices: %s", str(e))
             return []
     
     def get_default_input_device(self) -> Optional[Dict]:
@@ -48,7 +48,7 @@ class AudioUtils:
                 return devices[device_id]
             return None
         except Exception as e:
-            self.logger.error(f"Failed to get default input device: {e}")
+            self.logger.error("Failed to get default input device: %s", str(e))
             return None
     
     def get_default_output_device(self) -> Optional[Dict]:
@@ -68,7 +68,7 @@ class AudioUtils:
                 return devices[device_id]
             return None
         except Exception as e:
-            self.logger.error(f"Failed to get default output device: {e}")
+            self.logger.error("Failed to get default output device: %s", str(e))
             return None
     
     def check_microphone_available(self) -> bool:
@@ -236,3 +236,5 @@ class AudioUtils:
             
         except Exception as e:
             self.logger.error(f"Error printing audio device info: {e}")
+
+```

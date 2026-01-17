@@ -20,7 +20,7 @@ def test_gemini_api():
         print("\nGet your API key at: https://aistudio.google.com/apikey")
         return False
     
-    print(f"✓ API Key found: {api_key[:10]}...{api_key[-4:]}")
+    print("✓ API Key found: %s...%s" % (api_key[:10], api_key[-4:]))
     print("\nTesting Gemini API connection...")
     
     try:
@@ -44,14 +44,14 @@ def test_gemini_api():
         )
         
         print("\n✅ SUCCESS! Gemini API is working!")
-        print(f"\nResponse: {response.text}")
+        print("\nResponse: %s" % response.text)
         print(f"\nModel used: gemini-2.0-flash-exp")
         
         return True
         
     except Exception as e:
-        print(f"\n❌ ERROR: Failed to connect to Gemini API")
-        print(f"Error: {e}")
+        print("\n❌ ERROR: Failed to connect to Gemini API")
+        print("Error: %s" % str(e))
         print("\nTrying to list available models...")
         
         try:
@@ -81,3 +81,4 @@ if __name__ == "__main__":
     else:
         print("❌ Test failed. Please check the errors above.")
     print("=" * 60)
+```

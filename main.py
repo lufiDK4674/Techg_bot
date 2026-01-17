@@ -37,9 +37,9 @@ class TalkingRobot:
             self.wake_word = WakeWordDetector(wake_word="hey teacher")
             self.stt = SpeechToText()
             self.llm = LLMClient()
-            self.tts = TextToSpeech()
+            self.tts = TextToSpeech() 
         except Exception as e:
-            self.logger.error(f"Failed to initialize robot components: {e}")
+            self.logger.error("Failed to initialize robot components: %s", str(e))
             sys.exit(1)
     
     def _setup_logging(self) -> logging.Logger:
@@ -276,3 +276,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+```

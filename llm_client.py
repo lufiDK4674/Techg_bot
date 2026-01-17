@@ -56,7 +56,7 @@ class LLMClient:
             self.client = genai.Client(api_key=api_key)
             self.logger.info(f"Initialized Gemini client with model: {self.model}")
         except Exception as e:
-            self.logger.error(f"Failed to initialize Gemini client: {e}")
+            self.logger.error("Failed to initialize Gemini client: %s", str(e))
             raise
     
     def _add_to_history(self, role: str, content: str):

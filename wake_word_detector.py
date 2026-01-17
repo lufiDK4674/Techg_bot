@@ -73,7 +73,7 @@ class WakeWordDetector:
                 "For better accuracy: pip install vosk"
             )
         except Exception as e:
-            self.logger.warning(f"Failed to initialize Vosk: {e}. Using basic detection.")
+            self.logger.warning("Failed to initialize Vosk: %s. Using basic detection.", str(e))
     
     def _detect_voice_activity(self, audio_data: np.ndarray) -> bool:
         """
@@ -228,3 +228,5 @@ class WakeWordDetector:
             True if wake word detected, False otherwise
         """
         return self.listen_for_wake_word(timeout=2.0)
+
+```

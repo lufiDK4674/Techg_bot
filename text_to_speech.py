@@ -67,9 +67,10 @@ class TextToSpeech:
                     self._init_audio()
                     return
         except Exception as e:
-            self.logger.warning(f"Cloud TTS initialization failed: {e}")
+            self.logger.warning("Cloud TTS initialization failed: %s", str(e))
+            # Fall back to pyttsx3
         
-        # Fallback to pyttsx3
+        # Initialize pyttsx3 as fallback
         if PYTTSX3_AVAILABLE:
             self._init_pyttsx3()
         else:

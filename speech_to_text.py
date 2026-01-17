@@ -54,7 +54,7 @@ class SpeechToText:
             self.client = genai.Client(api_key=api_key)
             self.logger.info("Initialized Gemini for speech-to-text")
         except Exception as e:
-            self.logger.error(f"Failed to initialize Gemini client: {e}")
+            self.logger.error("Failed to initialize Gemini client: %s", str(e))
             raise
     
     def _detect_voice_activity(self, audio_data: np.ndarray) -> bool:

@@ -21,7 +21,7 @@ def test_imports():
         logger.info("✓ All required packages imported successfully")
         return True
     except ImportError as e:
-        logger.error(f"✗ Import failed: {e}")
+        logger.error("✗ Import failed: %s", str(e))
         return False
 
 def test_env_file():
@@ -41,10 +41,10 @@ def test_env_file():
             logger.error("✗ OPENAI_API_KEY not set (still has placeholder value)")
             return False
         else:
-            logger.info(f"✓ OPENAI_API_KEY found (starts with: {api_key[:10]}...)")
+            logger.info("✓ OPENAI_API_KEY found (starts with: %s...)", api_key[:10])
             return True
     except Exception as e:
-        logger.error(f"✗ .env test failed: {e}")
+        logger.error("✗ .env test failed: %s", str(e))
         return False
 
 def test_audio_devices():
@@ -59,14 +59,16 @@ def test_audio_devices():
         try:
             default_input = sd.default.device[0]
             default_output = sd.default.device[1]
-            logger.info(f"  Default input device: {devices[default_input]['name']}")
-            logger.info(f"  Default output device: {devices[default_output]['name']}")
-        except:
-            logger.warning("  Could not determine default devices")
+            # Avoid logging device names to prevent PII exposure
+            logger.info("  Default input device index: %d", default_input)
+            logger.info("  Default output device index: %d", default_output)
+        except Exception as e:
+            logger.error("✗ Audio device test failed: %s", str(e))
+            return False
         
         return True
     except Exception as e:
-        logger.error(f"✗ Audio device test failed: {e}")
+        logger.error("✗ Audio device test failed: %s", str(e))
         return False
 
 def test_tts():
@@ -169,3 +171,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+```
