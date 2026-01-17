@@ -52,9 +52,16 @@ class LLMClient:
             self.logger.error("GEMINI_API_KEY not found in environment variables")
             raise ValueError("GEMINI_API_KEY is required")
         
+        if not isinstance(api_key, str) or len(api_key.strip()) == 0:
+            self.logger.error("GEMINI_API_KEY not found in environment variables")
+            raise ValueError("GEMINI_API_KEY is required")
+        
         try:
             self.client = genai.Client(api_key=api_key)
             self.logger.info(f"Initialized Gemini client with model: {self.model}")
+        except Exception as e:
+            self.logger.error("Failed to initialize Gemini client due to configuration error")
+            raise ValueError("Invalid Gemini API configuration") from None
         except Exception as e:
             self.logger.error(f"Failed to initialize Gemini client: {e}")
             raise

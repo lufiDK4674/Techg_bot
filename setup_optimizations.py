@@ -49,6 +49,9 @@ def download_vosk_model():
     try:
         # Download model
         zip_path = "vosk_model.zip"
+        # Validate URL before downloading
+        if not model_url.startswith("https://alphacephei.com/vosk/models/"):
+            raise ValueError("Invalid model URL")
         urllib.request.urlretrieve(model_url, zip_path)
         print("✅ Download complete!")
         
@@ -62,6 +65,11 @@ def download_vosk_model():
         print(f"✅ Model extracted to: {model_path}")
         return str(model_path)
         
+    except urllib.error.URLError as e:
+        print(f"❌ Network error while downloading model: {e}")
+        return None
+    except PermissionError as e:
+        print(f"❌ Permission denied while extracting model: {e}")
     except Exception as e:
         print(f"❌ Failed to download model: {e}")
         return None
@@ -149,3 +157,5 @@ if __name__ == "__main__":
     except Exception as e:
         print(f"\n❌ Unexpected error: {e}")
         sys.exit(1)
+
+```

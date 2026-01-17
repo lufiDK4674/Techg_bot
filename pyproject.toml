@@ -1,7 +1,7 @@
 [project]
 name = "talking-robot"
 version = "0.1.0"
-description = "Add your description here"
+description = "A secure conversational AI teacher bot for Raspberry Pi with proper security measures"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [

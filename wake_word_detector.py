@@ -54,7 +54,12 @@ class WakeWordDetector:
             # Try to find vosk model
             model_path = os.getenv('VOSK_MODEL_PATH', 'vosk-model-small-en-us-0.15')
             
-            if not os.path.exists(model_path):
+            # Validate model path
+            model_path_obj = Path(model_path)
+            if not model_path_obj.is_absolute():
+                model_path_obj = Path.cwd() / model_path_obj
+            
+            if not model_path_obj.exists():
                 self.logger.warning(
                     f"Vosk model not found at {model_path}. "
                     "Wake word detection will use basic audio energy detection. "
@@ -228,3 +233,5 @@ class WakeWordDetector:
             True if wake word detected, False otherwise
         """
         return self.listen_for_wake_word(timeout=2.0)
+
+```

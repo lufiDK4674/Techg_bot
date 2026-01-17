@@ -47,7 +47,7 @@ class AudioUtils:
             if device_id < len(devices):
                 return devices[device_id]
             return None
-        except Exception as e:
+        except (Exception, IndexError) as e:
             self.logger.error(f"Failed to get default input device: {e}")
             return None
     
@@ -60,7 +60,7 @@ class AudioUtils:
         """
         try:
             device_id = sd.default.device[1]  # Output device
-            if device_id is None or device_id < 0:
+            if device_id is None or device_id < 0 or not isinstance(device_id, int):
                 return None
             
             devices = sd.query_devices()

@@ -31,6 +31,11 @@ class TalkingRobot:
         # Load environment variables
         load_dotenv()
         
+        # Validate critical environment variables
+        if not os.getenv('GEMINI_API_KEY'):
+            self.logger.error("GEMINI_API_KEY is required. Please set it in .env file")
+            sys.exit(1)
+        
         # Initialize components
         try:
             self.audio_utils = AudioUtils()
@@ -276,3 +281,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+```

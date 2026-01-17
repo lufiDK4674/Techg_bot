@@ -1,4 +1,4 @@
-# Talking Robot - Requirements
+# Talking Robot - Requirements (Security Hardened)
 # Python dependencies for Raspberry Pi talking robot with Bluetooth speaker
 
 # Core dependencies
@@ -28,3 +28,7 @@ numpy>=1.24.0                 # Required by pygame for audio handling
 
 # Additional system dependencies for Raspberry Pi:
 # sudo apt-get install portaudio19-dev pulseaudio pulseaudio-utils
+
+# Security considerations:
+# - Validate all environment variables before use
+# - Never expose API keys in logs or error messages

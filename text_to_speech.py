@@ -61,7 +61,11 @@ class TextToSpeech:
         # Try to initialize Google Cloud TTS first
         try:
             if CLOUD_TTS_AVAILABLE and PYGAME_AVAILABLE:
-                self._init_cloud_tts()
+                # Only initialize cloud TTS if credentials are available
+                if os.getenv('GOOGLE_APPLICATION_CREDENTIALS'):
+                    self._init_cloud_tts()
+                else:
+                    self.logger.info("Google Cloud credentials not found, using fallback")
                 if self.client:
                     self.use_cloud_tts = True
                     self._init_audio()

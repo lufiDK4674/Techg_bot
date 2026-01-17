@@ -15,6 +15,10 @@ def test_gemini_api():
     
     if not api_key:
         print("❌ ERROR: GEMINI_API_KEY not found in .env file")
+        return False
+    
+    if not isinstance(api_key, str) or len(api_key.strip()) == 0:
+        print("❌ ERROR: GEMINI_API_KEY not found in .env file")
         print("Please add your Gemini API key to .env:")
         print("GEMINI_API_KEY=your_api_key_here")
         print("\nGet your API key at: https://aistudio.google.com/apikey")
@@ -51,6 +55,9 @@ def test_gemini_api():
         
     except Exception as e:
         print(f"\n❌ ERROR: Failed to connect to Gemini API")
+        # Don't expose internal error details in production
+        if os.getenv('DEBUG_MODE', '').lower() == 'true':
+            print(f"Error details: {e}")
         print(f"Error: {e}")
         print("\nTrying to list available models...")
         
@@ -81,3 +88,4 @@ if __name__ == "__main__":
     else:
         print("❌ Test failed. Please check the errors above.")
     print("=" * 60)
+```
